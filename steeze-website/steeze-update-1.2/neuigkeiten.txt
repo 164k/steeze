@@ -1,0 +1,14 @@
+# Dieses Fenster erscheint bei jedem Spieler genau 1 Mal pro Version.
+# Neues Update? Version erhöhen und die Punkte unten ändern. Fertig.
+# Zeilen mit # am Anfang sieht niemand.
+
+Version: 1.2
+Titel: Du hast jetzt ein Handy
+
+- Drück P für dein Handy: Musik, Kamera, Pistenplan und Rangliste
+- Hör eigene Musik beim Fahren oder einen der vier Beats
+- Freunde adden, schreiben und zusammen fahren
+- Rangliste für Tricks, Zeiten, Abfahrten und Punkte
+- Kleine Sprünge heben jetzt richtig ab
+- Neben den Pisten gibt es kleine Hügel im Pulver
+- Im Menü rauscht nichts mehr
