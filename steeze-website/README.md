@@ -20,11 +20,18 @@
 
 Alte Versionen findest du unter **Commits**.
 
+## Update-Fenster ändern
+
+`neuigkeiten.txt` öffnen, auf den Stift klicken, **Version** erhöhen und den Text ändern, dann **Commit changes**. Das Fenster erscheint bei jedem Spieler einmal pro Version.
+
 ## Was ist wo
 
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | Seite, Menüs und Aussehen |
+| `neuigkeiten.txt` | Text im Update-Fenster |
+| `firebase.txt` | Verbindung zu deinem Firebase-Projekt. Bei Updates nie überschreiben |
+| `online.js` | Anmeldung, Freunde, Chat, Rangliste |
 | `game.js` | das fertige Spiel (wird aus `quellcode` gebaut, nicht von Hand ändern) |
 | `skier.json` | Fahrer und Animationen |
 | `maps/` | Gelände und Bilder der Maps |
@@ -34,4 +41,4 @@ Zum Bauen mit Node.js: im Ordner `quellcode` erst `npm install`, dann `npm run b
 
 Ein Doppelklick auf `index.html` am eigenen PC funktioniert nicht. Das Spiel muss auf einer Website liegen.
 
-Der Online-Multiplayer ist in dieser Version noch nicht dabei.
+Anmeldung, Freunde, Chat, Mitspieler und die gemeinsame Rangliste laufen erst, wenn `firebase.txt` ausgefüllt ist. Die Anleitung steht in `ONLINE-EINRICHTEN.md`.

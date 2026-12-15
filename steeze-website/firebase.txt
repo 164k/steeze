@@ -1,0 +1,4 @@
+# Hier kommt der Text von Firebase rein. Die Anleitung steht in ONLINE-EINRICHTEN.md.
+# Solange hier nichts steht, läuft das Spiel ohne Anmeldung, Chat und Mitspieler.
+# Füge den ganzen Block mit apiKey, authDomain, databaseURL usw. unter dieser Zeile ein:
+
