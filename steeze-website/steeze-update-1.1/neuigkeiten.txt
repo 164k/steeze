@@ -1,0 +1,11 @@
+# Dieses Fenster erscheint bei jedem Spieler genau 1 Mal pro Version.
+# Neues Update? Version erhöhen und die Punkte unten ändern. Fertig.
+# Zeilen mit # am Anfang sieht niemand.
+
+Version: 1.1
+Titel: Belalp komplett neu
+
+- Belalp hat jetzt das ganze Pistennetz mit 28 nummerierten Pisten
+- 8 Lifte zum Mitfahren, mit der Leertaste bist du sofort oben
+- Wähle deine Route einfach beim Fahren, Schilder zeigen dir den Weg
+- Mit M öffnest du den Pistenplan
