@@ -1,0 +1,13 @@
+{
+  "name": "steeze-freeski",
+  "private": true,
+  "version": "1.4.0",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --outfile=../game.js --loader:.json=json && esbuild src/online.js --bundle --format=esm --minify --outfile=../online.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0",
+    "firebase": "13.5.1"
+  }
+}
