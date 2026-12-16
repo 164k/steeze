@@ -1,0 +1,21 @@
+# Dieses Fenster erscheint bei jedem Spieler genau 1 Mal pro Version.
+# Neues Update? Version erhöhen und die Punkte unten ändern. Fertig.
+# Zeilen mit # am Anfang sieht niemand.
+
+Version: 1.4
+Titel: Neue Sprünge, Alpenhäuser und Snowboard
+
+- 8 neue Sprungarten: Step-Up, Gap, Kamel, Wellen, Hip, Grat, Vulkan und Drop
+- Viel mehr Jumps im Pulver, auf beiden Seiten der Piste
+- Neue Alpenhäuser mit Balkon, Fensterläden und Blumen
+- Längere, flachere Ski mit 40 Designs, und dein Outfit stellst du wieder komplett selbst zusammen
+- Duell gegen Freunde oder Computer: 1v1 Speed mit Toren, 1v1 Freestyle und 2v2 mit Team-Tricks
+- Snowboard quer fahren: S halten und mit A oder D drehen. S loslassen, dann fährt er wieder gerade
+- Flips gehen auch mit Drehung ganz über Kopf
+- Flip mit Drehung: die Ski kreuzen sich zu einem X
+- Hände in den Hosentaschen beim Fahren und Stehen (ohne Stöcke)
+- Neuer Helm, 14 Beanie-Designs, Bommelmützen und 4 Frisuren (ohne Kopfbedeckung)
+- Snowboard fahren: im Menü auf „Mit Ski“ tippen und wechseln
+- Wheelie mit Griff: O halten, dann hebt er die Ski vorne hoch und hält sie fest. Im Wheelie geht auch U
+- Big Air WM ist jetzt 131 Meter hoch, du fliegst fast 5 Sekunden
+- Dicke runde Rails, gestreckte Flips, neue Video-Cam (C) und die Map Jump Line
