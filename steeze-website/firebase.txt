@@ -1,4 +1,12 @@
 # Hier kommt der Text von Firebase rein. Die Anleitung steht in ONLINE-EINRICHTEN.md.
 # Solange hier nichts steht, läuft das Spiel ohne Anmeldung, Chat und Mitspieler.
 # Füge den ganzen Block mit apiKey, authDomain, databaseURL usw. unter dieser Zeile ein:
-
+const firebaseConfig = {
+  apiKey: "AIzaSyBG1iolw7gLYi19eH9AeJADNXZjIh8EHrY",
+  authDomain: "steeze-1ac94.firebaseapp.com",
+  databaseURL: "https://steeze-1ac94-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "steeze-1ac94",
+  storageBucket: "steeze-1ac94.firebasestorage.app",
+  messagingSenderId: "295162667649",
+  appId: "1:295162667649:web:c25b0b2408437eda896380"
+}
