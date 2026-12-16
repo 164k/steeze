@@ -123,3 +123,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 Firebase JS SDK (Google LLC)
 ============================
 Lizenz: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+Schriften Yesteryear und Damion: SIL Open Font License 1.1, voller Text in LIZENZ-SCHRIFT.txt.

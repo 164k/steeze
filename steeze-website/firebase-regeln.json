@@ -25,9 +25,9 @@
       }
     },
     "online": {
-      ".read": "auth != null",
+      ".read": "auth != null && !root.child('bans/' + auth.uid).exists()",
       "$u": {
-        ".write": "auth != null && auth.uid === $u",
+        ".write": "(auth != null && auth.uid === $u) && (!newData.exists() || !root.child('bans/' + auth.uid).exists()) || ((auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val())) && !newData.exists())",
         ".validate": "newData.hasChildren(['n', 'm', 't'])",
         "n": {
           ".validate": "newData.val() === root.child('users/' + $u + '/n').val()"
@@ -49,9 +49,9 @@
     "rooms": {
       "$m": {
         "$c": {
-          ".read": "auth != null",
+          ".read": "auth != null && !root.child('bans/' + auth.uid).exists()",
           "$u": {
-            ".write": "auth != null && auth.uid === $u",
+            ".write": "(auth != null && auth.uid === $u) && (!newData.exists() || !root.child('bans/' + auth.uid).exists()) || ((auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val())) && !newData.exists())",
             ".validate": "newData.isString() && newData.val().length < 900 && $m.length < 20 && $c.length < 13"
           }
         }
@@ -61,7 +61,7 @@
       "$to": {
         ".read": "auth != null && auth.uid === $to",
         "$from": {
-          ".write": "auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && (!newData.exists() || ($to !== $from && root.child('users/' + $to).exists() && !root.child('blocks/' + $to + '/' + $from).exists() && !root.child('friends/' + $to + '/' + $from).exists()))))",
+          ".write": "(auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && (!newData.exists() || ($to !== $from && root.child('users/' + $to).exists() && !root.child('blocks/' + $to + '/' + $from).exists() && !root.child('friends/' + $to + '/' + $from).exists()))))) && (!newData.exists() || !root.child('bans/' + auth.uid).exists())",
           ".validate": "newData.val() === root.child('users/' + $from + '/n').val()"
         }
       }
@@ -70,7 +70,7 @@
       "$u": {
         ".read": "auth != null && auth.uid === $u",
         "$f": {
-          ".write": "auth != null && (auth.uid === $u || auth.uid === $f) && (!newData.exists() || (auth.uid === $u && root.child('requests/' + $u + '/' + $f).exists()) || (auth.uid === $f && root.child('requests/' + $f + '/' + $u).exists()))",
+          ".write": "(auth != null && (auth.uid === $u || auth.uid === $f) && (!newData.exists() || (auth.uid === $u && root.child('requests/' + $u + '/' + $f).exists()) || (auth.uid === $f && root.child('requests/' + $f + '/' + $u).exists()))) && (!newData.exists() || !root.child('bans/' + auth.uid).exists())",
           ".validate": "newData.val() === root.child('users/' + $f + '/n').val()"
         }
       }
@@ -88,7 +88,7 @@
       "$u": {
         ".read": "auth != null && auth.uid === $u",
         "$f": {
-          ".write": "auth != null && (auth.uid === $u || (auth.uid === $f && !root.child('blocks/' + $u + '/' + $f).exists()))",
+          ".write": "(auth != null && (auth.uid === $u || (auth.uid === $f && !root.child('blocks/' + $u + '/' + $f).exists()))) && (!newData.exists() || !root.child('bans/' + auth.uid).exists())",
           ".validate": "newData.hasChildren(['n', 't'])",
           "n": {
             ".validate": "newData.val() === root.child('users/' + $f + '/n').val()"
@@ -113,7 +113,7 @@
         ".read": "auth != null && ($c.beginsWith(auth.uid + '_') || $c.endsWith('_' + auth.uid))",
         ".write": "auth != null && !newData.exists() && ($c.beginsWith(auth.uid + '_') || $c.endsWith('_' + auth.uid))",
         "$m": {
-          ".write": "auth != null && !data.exists() && newData.exists() && ($c.beginsWith(auth.uid + '_') || $c.endsWith('_' + auth.uid)) && newData.parent().parent().parent().child('rate/' + auth.uid).val() === now && root.child('users/' + $c.replace(auth.uid, '').replace('_', '')).exists() && !root.child('blocks/' + $c.replace(auth.uid, '').replace('_', '') + '/' + auth.uid).exists()",
+          ".write": "(auth != null && !data.exists() && newData.exists() && ($c.beginsWith(auth.uid + '_') || $c.endsWith('_' + auth.uid)) && newData.parent().parent().parent().child('rate/' + auth.uid).val() === now && root.child('users/' + $c.replace(auth.uid, '').replace('_', '')).exists() && !root.child('blocks/' + $c.replace(auth.uid, '').replace('_', '') + '/' + auth.uid).exists()) && (!newData.exists() || !root.child('bans/' + auth.uid).exists())",
           ".validate": "newData.hasChildren(['f', 'x', 't'])",
           "f": {
             ".validate": "newData.val() === auth.uid"
@@ -132,7 +132,7 @@
     },
     "reports": {
       "$r": {
-        ".write": "auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('rate/' + auth.uid).val() === now",
+        ".write": "(auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('rate/' + auth.uid).val() === now) && (!newData.exists() || !root.child('bans/' + auth.uid).exists()) || ((auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val())) && !newData.exists())",
         ".validate": "newData.hasChildren(['by', 'on', 'x', 't'])",
         "by": {
           ".validate": "newData.val() === auth.uid"
@@ -149,7 +149,8 @@
         "$x": {
           ".validate": false
         }
-      }
+      },
+      ".read": "(auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val()))"
     },
     "board": {
       ".read": "auth != null",
@@ -159,7 +160,7 @@
         "runs"
       ],
       "$u": {
-        ".write": "auth != null && auth.uid === $u",
+        ".write": "(auth != null && auth.uid === $u) && (!newData.exists() || !root.child('bans/' + auth.uid).exists()) || ((auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val())) && !newData.exists())",
         ".validate": "newData.hasChildren(['n', 'pts', 'trick', 'tn', 'runs'])",
         "n": {
           ".validate": "newData.val() === root.child('users/' + $u + '/n').val()"
@@ -188,7 +189,7 @@
           "s"
         ],
         "$u": {
-          ".write": "auth != null && auth.uid === $u",
+          ".write": "(auth != null && auth.uid === $u) && (!newData.exists() || !root.child('bans/' + auth.uid).exists()) || ((auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val())) && !newData.exists())",
           ".validate": "newData.hasChildren(['n', 's']) && $m.length < 20",
           "n": {
             ".validate": "newData.val() === root.child('users/' + $u + '/n').val()"
@@ -199,6 +200,47 @@
           "$x": {
             ".validate": false
           }
+        }
+      }
+    },
+    "duels": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "(auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && (!newData.exists() || root.child('friends/' + $to + '/' + $from).exists())))) && (!newData.exists() || !root.child('bans/' + auth.uid).exists())",
+          ".validate": "newData.isString() && newData.val().matches(/^[123][A-Z][A-Z0-9]{3}$/)"
+        }
+      }
+    },
+    "adminReady": {
+      ".read": "auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val()"
+    },
+    "adminOk": {
+      ".read": "(auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val()))"
+    },
+    "adminTry": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        "$n": {
+          ".write": "auth != null && auth.uid === $u && !data.exists() && newData.exists() && ($n === '1' || ($n === '2' && root.child('adminTry/' + $u + '/1').exists()))",
+          ".validate": "newData.isString() && newData.val().length < 65"
+        }
+      }
+    },
+    "bans": {
+      ".read": "(auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val()))",
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "(auth != null && root.child('secret/pw').exists() && root.child('users/' + auth.uid + '/n').val() === root.child('secret/name').val() && (root.child('adminTry/' + auth.uid + '/1').val() === root.child('secret/pw').val() || root.child('adminTry/' + auth.uid + '/2').val() === root.child('secret/pw').val())) && auth.uid !== $u",
+        ".validate": "newData.hasChildren(['n', 't'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length < 15"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$x": {
+          ".validate": false
         }
       }
     }

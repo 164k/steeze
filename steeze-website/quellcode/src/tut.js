@@ -15,15 +15,22 @@ export const LESS=[
  {g:'Profi',t:'360 Mute',d:'Spin und Grab zusammen: beide Tasten gleichzeitig halten.',k:['jump','right','g2'],spot:'XL',ok:e=>e.s>=360&&e.gi>=0,no:e=>e.gi<0?'Der Grab fehlt noch.':'Nur '+e.s+'°. Dreh länger.',demo:{k:['right','g2'],t:[.05,1.1]}},
  {g:'Profi',t:'Cork 360',d:'Zurück und Drehen gleichzeitig halten. So kippst du schräg durch die Luft.',k:['jump','down','right'],spot:'XL',ok:e=>e.f&&e.s>=360,no:e=>!e.f?'Der Flip fehlt. Halte auch Zurück.':'Mehr drehen: beide Tasten länger halten.',demo:{k:['down','right'],t:[.04,1.0]}},
  {g:'Profi',t:'Rail sliden',d:'Fahr gerade über die kleine Rampe auf das Rail. Der Rest geht von allein.',k:['up'],spot:'rail',rail:1,demo:{}},
- {g:'Profi',t:'Raus mit Spin',d:'Halte auf dem Rail die Drehtaste, bis du andersrum stehst. Spring am Ende ab.',k:['right','jump'],spot:'rail',rail:2,ok:e=>e.rail&&e.s>=180,no:()=>'Dreh dich schon auf dem Rail um.',demo:{rk:['right']}}
+ {g:'Profi',t:'Raus mit Spin',d:'Halte auf dem Rail die Drehtaste, bis du andersrum stehst. Spring am Ende ab.',k:['right','jump'],spot:'rail',rail:2,ok:e=>e.rail&&e.s>=180,no:()=>'Dreh dich schon auf dem Rail um.',demo:{rk:['right']}},
+ ...[['Truck Driver','Beide Hände greifen gleichzeitig vorne an die Ski.',6],['Spread Eagle','Arme und Beine weit auseinander.',7]].map(([n,x,g])=>({g:'Grabs',t:n,d:x+' In der Luft gedrückt halten.',k:['jump','g'+g],spot:'L',ok:e=>e.gi==g-1&&e.gt>.35,no:e=>e.gi<0?'Halte die Taste in der Luft gedrückt.':'Das war ein anderer Trick. Schau auf die Taste.',demo:{k:['g'+g],t:[.15,1.15]}})),
+ {g:'Fahren',t:'Wheelie mit Griff',d:'Fahr los und halte O: Die Ski gehen vorne hoch und du hältst sie fest. Mit Zurück und U greifst du hinten ans Ende. Halte es 1,5 Sekunden.',k:['up','g6'],spot:'top',v:9,tick:(P,s)=>(P.wo||0)+(P.wu||0)>1.5}
 ];
+const trick=(i,n,x)=>({g:'Tricks',t:n,d:x+' In der Luft gedrückt halten, vor der Landung loslassen.',k:['jump','g'+(i+1)],spot:'L',ok:e=>e.gi==i&&e.gt>.3,no:e=>e.gi<0?'Halte die Trick-Taste in der Luft gedrückt.':'Das war ein anderer Trick. Schau auf die Taste.',demo:{k:['g'+(i+1)],t:[.12,1.0]}});
+export const BIKE=[{...LESS[0],t:'Tempo holen',d:'Halte Vorwärts: Er tritt in die Pedale. Fahr schneller als 40 km/h.'},{...LESS[1],t:'Anlieger fahren',d:'Fahr eine Kurve nach links und eine nach rechts. Die Kurven sind aussen hochgezogen und halten dich.',v:7},{...LESS[2],d:'Hol Tempo, dann halte Zurück: Das Vorderrad geht hoch. Halte es 1,5 Sekunden.'},LESS[3],
+ {...LESS[5],d:'Fahr auf den Sprung zu, halte Springen und lass an der Kante los.'},{...LESS[6],t:'180',d:'Dreh dich eine halbe Drehung. Nach der Landung rutscht das Bike von selbst wieder gerade.'},LESS[7],LESS[8],LESS[9],
+ ...[['No Hander','Beide Hände weg vom Lenker.'],['One Footer','Ein Fuss weg vom Pedal.'],['Superman','Der Körper streckt sich nach hinten.'],['Tailwhip','Das Bike dreht sich einmal um den Lenker.'],['Barspin','Der Lenker dreht sich ganz herum.'],['X-Up','Lenker weit verdrehen und halten.'],['Nac Nac','Ein Bein nach hinten über das Hinterrad.']].map(([n,x],i)=>trick(i,n,x)),
+ {g:'Profi',t:'360 Tailwhip',d:'Drehen und Tailwhip gleichzeitig halten.',k:['jump','right','g4'],spot:'XL',ok:e=>e.s>=360&&e.gi==3,no:e=>e.gi!=3?'Der Tailwhip fehlt noch.':'Nur '+e.s+'°. Dreh länger.',demo:{k:['right','g4'],t:[.05,1.05]}},{...LESS[16],d:'Zurück und Drehen gleichzeitig halten. Du gehst über Kopf und drehst dich dabei.'}];
 export class Tut{
  constructor(a){this.a=a;this.on=false}
  start(i){this.on=true;this.go(i)}
  stop(){this.on=false;this.demo=0}
  go(i){this.i=i;this.L=LESS[i];this.done=0;this.s={};this.demo=0;this.msg='';this.spawn();this.a.ui()}
- spawn(){const{P,W,place}=this.a,s=this.L.spot;this.wait=0;this.r=null;let f=null;const K=W().features.filter(f=>f.kind=='k');if(s=='L')f=K.find(f=>f.h==2.7);else if(s=='XL')f=K.find(f=>f.h==3.7);this.f=f;
-  if(f){place(f.z-74*f.c,f.x-74*f.s);P.vel.set(f.s*9,-2,f.c*9)}else if(s=='rail'){const r=W().rails[1],p=r.pts[0];this.rl=r;place(p.z-46*Math.cos(r.yaw),p.x-46*Math.sin(r.yaw));P.yaw=r.yaw;P.vel.set(Math.sin(r.yaw)*7,-2,Math.cos(r.yaw)*7)}
+ spawn(){const{P,W,place}=this.a,s=this.L.spot;this.wait=0;this.r=null;let f=null;const K=W().features.filter(f=>f.kind=='k');const su=W().m.su;if(s=='L')f=su?K.find(f=>f.gap>12&&f.h>2):K.find(f=>f.h==2.7);else if(s=='XL')f=su?K.find(f=>f.h>2.9):K.find(f=>f.h==3.7);this.f=f;
+  if(f){const b=su?30:74,v=su?f.fl*.92:9;place(f.z-b*f.c,f.x-b*f.s);if(su)P.yaw=f.yaw;P.vel.set(f.s*v,-2,f.c*v)}else if(s=='rail'){const r=W().rails[1],p=r.pts[0];this.rl=r;place(p.z-46*Math.cos(r.yaw),p.x-46*Math.sin(r.yaw));P.yaw=r.yaw;P.vel.set(Math.sin(r.yaw)*7,-2,Math.cos(r.yaw)*7)}
   else if(s=='pow'){place(60);P.pos.x+=W().hw(60)+9;P.pos.y=W().G(P.pos.x,P.pos.z);P.vel.set(0,-2,9)}else{place(10);if(this.L.v)P.vel.set(0,-2,this.L.v)}W().flush(P.pos);this.s=s=='top'||s=='pow'?{}:this.s}
  show(){if(!this.L.demo)return;this.demo=1;this.msg='Schau zu …';this.done=0;this.spawn();this.a.ui()}
  // scripted rider

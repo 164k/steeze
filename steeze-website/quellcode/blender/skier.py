@@ -218,25 +218,127 @@ def hair(P):
     d=smax(d,-(P[:,1]+.015-.35*(1.62-P[:,2])),.012); return smax(smax(d,P[:,2]-1.75,.01),1.535-P[:,2]+.012*np.sin(a*8),.012)
 OBJ['hair']=build('hair',hair,(-.13,-.09,1.50),(.13,.16,1.78),.005,2200,mat('hair',(.2,.12,.07),.7))
 def beanie(P):
-    a=np.arctan2(P[:,1]-.008,P[:,0]); r=.0025*np.abs(np.sin(a*26))
-    d=ell(P,V(0,.018,1.735),(.095,.112,.118))-r; d=smax(d,1.732-P[:,2]-.12*P[:,1],.01)
-    cf=ell(P,V(0,.012,1.715),(.103,.122,.13))-r*1.4; cf=smax(cf,np.abs(P[:,2]-1.755+.12*P[:,1])-.03,.01); d=smin(d,cf,.004)
-    return smax(d,-ell(P,V(0,.01,1.68),(.082,.103,.115)),.004)
-OBJ['head_beanie']=build('head_beanie',beanie,(-.14,-.15,1.66),(.14,.17,1.90),.0045,4200,mat('hat',(.8,.35,.1),.9))
+    a=np.arctan2(P[:,1]-.02,P[:,0]); z=P[:,2]; r=.003*np.abs(np.sin(a*24))
+    d=ell(P,V(0,.026,1.768),(.123,.141,.160))-r-.005*ridge(z*30+1.3*np.sin(a*2+1))*sm(1.80,1.85,z)*sm(1.925,1.88,z); d=smax(d,1.742-z-.12*P[:,1],.01)
+    e=(np.abs(P[:,0])/.131)**2+(np.abs(P[:,1]-.016)/.151)**2; cf=(np.sqrt(e)-1)*.135-r*1.5-.004*np.exp(-((z-1.765+.12*P[:,1])/.03)**2); cf=smax(cf,np.abs(z-1.767+.12*P[:,1])-.041,.013); d=smin(d,cf,.005)
+    return smax(d,-ell(P,V(0,.014,1.69),(.100,.121,.150)),.004)
+OBJ['head_beanie']=build('head_beanie',beanie,(-.16,-.17,1.67),(.16,.21,1.97),.0048,5600,mat('hat',(.8,.35,.1),.9))
+def bommel(P):
+    q=P-V(0,.034,1.959); l=np.linalg.norm(q,axis=1); u=q/(l[:,None]+1e-6); return l-.047-.010*wob(u*.09,90)-.006*np.abs(np.sin(u[:,0]*23+3*u[:,1])*np.sin(u[:,2]*21+2*u[:,0]))
+OBJ['bommel']=build('bommel',bommel,(-.07,-.04,1.88),(.07,.11,2.04),.0045,2200,mat('pom',(.9,.9,.9),.95))
+# ---------- summer clothes: T-shirt with bare arms, baggy shorts, legs, knee pads, flat shoes
+def tee(P):
+    z=P[:,2]; ang=np.arctan2(P[:,1],P[:,0]); s=V(1,1.30,1); t=cone(P,V(0,.014,.82),V(0,0,1.33),.262,.214,s)/1.15
+    t=smin(t,cone(P,V(-.125,.0,1.405),V(.125,.0,1.405),.092,.092),.09)
+    t=t-.007*ridge(P[:,0]*8+z*9+1.1*np.sin(z*8))*sm(1.34,1.05,z)-.005*ridge(-P[:,0]*9+z*12+2)*sm(1.28,.95,z)-.004*wob(P,11); d=t
+    for sg in (1,-1):
+        a,u,an,_=arm(P,sg,(.098,.112,.112),1); a=a-.006*ridge(u*22+1.3*np.sin(an+sg))*sm(.06,.3,u)-.003*wob(P,15,sg)
+        a=np.where(np.abs(u-.435)<.012,a-.002,a); a=smax(a,(u-.47)*.51,.006)
+        Q=P*V(sg,1,1); ax=(J['wr']-J['sh']); L=np.linalg.norm(ax); ax=ax/L; a=smax(a,-cone(Q,J['sh']+ax*L*.36,J['sh']+ax*L*.60,.088,.104),.005); d=smin(d,a,.045)
+    hem=np.abs(z-.842)-.010; d=d-.002*sm(.003,-.004,hem)
+    d=smax(d,.822-z,.008); d=smax(d,-cone(P,V(0,.014,.70),V(0,.006,.95),.222,.198,s)/1.15,.008)
+    ring=np.sqrt((np.sqrt((P[:,0]/1.04)**2+(P[:,1]-.008)**2)-.088)**2+(z-1.486-.20*P[:,1])**2)-.0105; d=smin(d,ring,.010)
+    return smax(d,-cone(P,V(0,.0,1.45),V(0,-.015,1.85),.072,.090),.008)
+def arms(P):
+    out=None
+    for sg in (1,-1):
+        a,u,an,_=arm(P,sg,(.058,.045,.034),1); Q=P*V(sg,1,1)
+        a=smin(a,cone(Q,J['sh']+(J['el']-J['sh'])*.35,J['sh']+(J['el']-J['sh'])*.7,.050,.049),.03); a=smin(a,cone(Q,J['el']+(J['wr']-J['el'])*.15,J['el']+(J['wr']-J['el'])*.45,.046,.043),.03)
+        a=smax(a,(u-1.02)*.51,.004); out=a if out is None else np.minimum(out,a)
+    return out
+OBJ['top_tee']=build('top_tee',tee,(-.70,-.26,.74),(.70,.28,1.60),.0072,10500,top)
+OBJ['arms']=build('arms',arms,(-.72,-.14,.90),(.72,.14,1.50),.006,4200,mat('arms',(.75,.5,.38),.55))
+def shorts(P):
+    def leg(P,s):
+        Q=P*V(s,1,1); z=Q[:,2]; ang=np.arctan2(Q[:,1],Q[:,0]-.14); d=cone(Q,J['hip']+V(-.008,.0,.0),J['kn']+V(.004,.004,-.08),.112,.132)
+        return d-.007*np.sin(z*17+ang*2.3+s)*sm(.50,.8,z)-.006*ridge(z*26+1.7*np.sin(ang+.6*s))*np.exp(-((z-.62)/.1)**2)-.004*np.sin(ang*5+z*6+s)-.004*wob(Q,16,s)
+    hp=ell(P,V(0,.012,.955),(.178,.138,.15)); d=np.minimum(smin(leg(P,1),hp,.07),smin(leg(P,-1),hp,.07)); d=seat(P,d); d=d+.030*sm(.885,.935,P[:,2])
+    for s in (1,-1):
+        Q=P*V(s,1,1); pk=box(Q,V(.235,.0,.70),(.07,.075,.075),.015); d=d-.010*sm(0,-.012,pk); fl=box(Q,V(.235,0,.765),(.07,.08,.016),.008); d=d-.005*sm(0,-.006,fl)
+    d=smax(d,P[:,2]-1.075,.012); d=d-.004*sm(0,-.006,np.abs(P[:,2]-1.045)-.022); hem=np.abs(P[:,2]-.485)-.014; d=d-.0025*sm(.003,-.004,hem); d=smax(d,.468-P[:,2]+.010*np.sin(np.arctan2(P[:,1],np.abs(P[:,0])-.165)*2),.008)
+    for s in (1,-1): d=smax(d,-cone(P*V(s,1,1),J['kn']+V(.004,.004,-.12),J['kn']+V(0,.002,.10),.122,.098),.006)
+    return d
+OBJ['pants_short']=build('pants_short',shorts,(-.36,-.24,.42),(.36,.26,1.10),.0072,8000,den)
+def legs(P):
+    out=None
+    for s in (1,-1):
+        Q=P*V(s,1,1); kn,an=J['kn'],J['an']; d=cone(Q,kn+V(-.004,.004,.085),kn,.056,.053); d=smin(d,cone(Q,kn,an,.052,.037),.03); d=smin(d,ell(Q,kn+(an-kn)*.30+V(0,.018,0),(.050,.052,.105)),.04); d=smax(d,.09-Q[:,2],.004); out=d if out is None else np.minimum(out,d)
+    return out
+OBJ['legs']=build('legs',legs,(-.28,-.14,.06),(.28,.16,.74),.0058,3600,mat('arms',(.75,.5,.38),.55))
+def pads(P):
+    out=None
+    for s in (1,-1):
+        Q=P*V(s,1,1); kn=J['kn']; a=cone(Q,kn+V(0,0,.085),kn+V(0,.0,-.12),.070,.060); cup=ell(Q,kn+V(0,-.030,-.005),(.056,.048,.074)); d=smin(a,cup,.018); d=d-.004*sm(.0,-.008,np.abs(np.abs(Q[:,2]-kn[2]+.01)-.075)-.012); z=Q[:,2]-kn[2]; d=smax(d,np.abs(z+.012)-.098,.006); out=d if out is None else np.minimum(out,d)
+    return out
+OBJ['pads']=build('pads',pads,(-.28,-.14,.36),(.28,.14,.68),.0052,2600,mat('pad',(.05,.05,.055),.75))
+def shoes(P):
+    out=None
+    for s in (1,-1):
+        Q=P*V(s,1,1)-V(.165,0,0); x,y,z=Q.T; w=.047-.010*sm(-.02,.07,y)+.004*np.exp(-((y+.10)/.05)**2); pl=np.maximum(np.abs(y+.048)-.112,0); out2=np.sqrt(np.maximum(0,np.abs(x+.004*np.sin(y*9))-w+.030)**2+pl**2)-.030; sole=smax(smax(out2-.004,.035-z,.004),z-.062,.004)
+        top=np.interp(y,[-.17,-.13,-.07,-.02,.03,.09],[.078,.094,.118,.142,.150,.146]); up=smax(smax(out2+.003+.10*np.maximum(0,z-.07),z-top,.014),.05-z,.004); up=smin(up,cone(Q,V(0,.012,.10),V(0,.012,.168),.046,.044),.02); up=smax(up,-cone(Q,V(0,.012,.12),V(0,.012,.25),.034,.040),.004)
+        lace=np.exp(-((x)/.022)**2)*sm(-.13,-.10,y)*sm(.0,-.02,y)*np.maximum(0,np.sin(y*230)); up=up-.0035*lace; d=np.minimum(sole,up); out=d if out is None else np.minimum(out,d)
+    return out
+OBJ['shoes']=build('shoes',shoes,(-.29,-.22,.02),(.29,.14,.26),.0048,5200,mat('boots',(.85,.85,.85),.35))
+# ---------- hairstyles without a hat
+def capline(P,fr,sd,bk): # hairline height: front, sides, back
+    y=P[:,1]; return np.where(y<-.02,sd+(fr-sd)*sm(-.045,-.085,y),sd+(bk-sd)*sm(-.02,.09,y))
+def scalp(P,o): return ell(P,V(0,.010,1.700),(.080,.101,.107))-o
+def curls(P): # dense wet-look curls on top, short at the sides, a few falling over the forehead
+    r0=np.random.default_rng(12); out=scalp(P,.010+.010*sm(1.70,1.78,P[:,2])); out=smax(out,capline(P,1.775,1.664,1.600)-P[:,2],.010); out=out-.004*wob(P,70)
+    L=[]
+    for k in range(470):
+        a=r0.uniform(-math.pi,math.pi); t=r0.uniform(0,1)**.62; el=math.pi/2*(1-t*1.02); n=V(math.cos(el)*math.sin(a),-math.cos(el)*math.cos(a),math.sin(el)); p=V(0,.010,1.704)+n*np.array((.088,.110,.112)); side=1-n[2]
+        if p[2]<(1.752 if p[1]<-.05 else 1.722 if p[1]<.03 else 1.684): continue
+        L.append((p+n*r0.uniform(.004,.036)*(1.1-side*.70),n,r0.uniform(.011,.0225)*(1-.35*side)))
+    for k in range(34): # fringe
+        a=r0.uniform(-1.05,1.05); L.append((V(.082*math.sin(a),-.108*math.cos(a)-.004,r0.uniform(1.768,1.808)),V(math.sin(a),-math.cos(a),.2),r0.uniform(.011,.017)))
+    for c,n,R in L:
+        ax=n*r0.uniform(.2,1)+r0.normal(size=3)*.75; ax/=np.linalg.norm(ax); pitch=r0.uniform(-.25,.25); m=np.abs(P-c).max(1)<R+.016
+        if not m.any(): continue
+        q=P[m]-c; h=q@ax; rad=np.linalg.norm(q-h[:,None]*ax,axis=1); u=np.cross(ax,n+1e-3); u/=np.linalg.norm(u)+1e-9; w=np.cross(ax,u); ph=np.arctan2(q@w,q@u); t=np.sqrt((rad-R)**2+(h-pitch*R*ph/3)**2)-.0046*(1+.25*np.sin(ph*3+R*900)); out[m]=smin(out[m],t,.0028)
+    return smax(out,-ell(P,V(0,-.075,1.700),(.066,.052,.066)),.006)
+def crop(P): # short textured crop
+    a=np.arctan2(P[:,1]-.01,P[:,0]); z=P[:,2]; d=scalp(P,.009+.017*sm(1.69,1.78,z)); d=d-.0065*np.abs(np.sin(P[:,0]*95+3*np.sin(P[:,1]*70)))*sm(1.70,1.77,z)-.005*wob(P,60)-.0012*np.sin(a*40)*sm(1.74,1.68,z)
+    return smax(smax(d,capline(P,1.772,1.672,1.605)+.004*np.sin(P[:,0]*170)-z,.006),-ell(P,V(0,-.075,1.700),(.066,.052,.068)),.006)
+def longh(P): # shoulder length, wavy
+    x,y,z=P.T; a=np.arctan2(y-.015,x); t=sm(1.70,1.50,z); d=scalp(P,.017); low=(np.sqrt((x/(.093+.022*t))**2+((y-.018)/(.108+.004*t))**2)-1)*.10; low=smax(low,z-1.72,.03); d=smin(d,low,.03)
+    fd=sm(.015,.075,np.hypot(x,y-.015)); d=d-.0065*fd*ridge(a*7+2.4*np.sin(z*34+a*2))*sm(1.82,1.76,z)-.0022*fd*np.sin(a*31+z*40); d=smax(d,1.478-z+.012*np.sin(a*9),.012)
+    front=smax(np.abs(x)-.070-.10*np.maximum(0,1.70-z),y+.028,.01); d=smax(d,-np.where(z<1.770-.35*np.abs(x),front,1),.010)
+    part=.010*np.exp(-((x-.012)/.006)**2)*sm(1.76,1.80,z); return smax(d+part,-cone(P,V(0,0,1.45),V(0,.0,1.60),.070,.066),.006)
+def curtain(P): # middle parting, sweeping to both sides
+    x,y,z=P.T; ax=np.abs(x); d=scalp(P,.014+.016*sm(1.69,1.77,z)); d=smin(d,np.minimum(ell(np.stack([ax,y,z],1),V(.052,-.070,1.782),(.046,.050,.036)),ell(np.stack([ax,y,z],1),V(.083,-.052,1.742),(.020,.040,.044))),.018)
+    s2=ax*70+30*(z-1.75)+18*y; d=d-.0048*ridge(s2*1.1+1.2*np.sin(y*40))-.002*np.sin(ax*210+y*60); d=d+.013*np.exp(-(x/.0065)**2)*sm(1.755,1.785,z)
+    return smax(smax(d,capline(P,1.752,1.668,1.598)+.02*np.exp(-(x/.03)**2)*(y<-.04)-z,.008),-ell(P,V(0,-.085,1.695),(.060,.050,.066)),.006)
+hm=mat('hairm',(.2,.12,.07),.5)
+OBJ['hs_locken']=build('hs_locken',curls,(-.15,-.16,1.58),(.15,.18,1.89),.0033,21000,hm,1)
+OBJ['hs_kurz']=build('hs_kurz',crop,(-.13,-.15,1.58),(.13,.16,1.86),.0042,5200,hm)
+OBJ['hs_lang']=build('hs_lang',longh,(-.16,-.15,1.45),(.16,.18,1.86),.0048,7500,hm)
+OBJ['hs_scheitel']=build('hs_scheitel',curtain,(-.14,-.16,1.57),(.14,.16,1.86),.0042,7000,hm)
 HE=V(0,.016,1.708); HR=np.array((.130,.156,.146))
 def slot(P,c,h,yaw=0,tilt=0):
     R=Rr(tilt); Z=np.array([[math.cos(yaw),-math.sin(yaw),0],[math.sin(yaw),math.cos(yaw),0],[0,0,1]]); return box(P,c,h,.0055,Z@R)
-def helmet(P): # low, smooth, matte park helmet: straight front edge, two front and two top vents
-    z=P[:,2]; y=P[:,1]; ax=np.abs(P[:,0]); A=P*V(0,1,1)+ax[:,None]*V(1,0,0)
-    q=(P-HE)/HR; k=(np.abs(q)**2.25).sum(1)**(1/2.25); d=(k-1)*.130
-    d=d-.0045*np.exp(-((z-1.768)/.010)**2)*(y<-.03)                       # reinforced front lip
-    d=smax(d,1.600+.030*sm(.02,-.08,y)-z,.016)
-    d=smax(d,-box(P,V(0,-.175,1.590),(.1135,.135,.166),.045),.008)          # face opening, upper edge z=1.756
-    for c,h,w,t in ((V(.070,-.12,1.797),(.030,.05,.0075),.42,-.10),(V(.052,-.055,1.842),(.026,.028,.05),.25,.25),(V(.050,.10,1.835),(.024,.03,.05),-.2,.25)):
-        if h[2]>.04: h=(h[0],.0075,h[2])
-        d=smax(d,-slot(A,c,h,w,t),.003)
-    return smax(d,-ell(P,V(0,.014,1.700),(.114,.138,.126)),.004)
-OBJ['head_helmet']=build('head_helmet',helmet,(-.16,-.17,1.57),(.16,.20,1.88),.0048,6500,mat('helmet',(.05,.05,.06),.35))
+def hshape(P,o): # rounded box: flat top and sides, soft corners
+    c=V(0,.018,1.706); q=np.stack([np.abs(P[:,0])/.1285,(P[:,1]-c[1])/np.where(P[:,1]<c[1],.154,.166),(P[:,2]-c[2])/np.where(P[:,2]>c[2],.166,.150)],1)
+    q=np.abs(q); hz=(q[:,0]**2.5+q[:,1]**2.5)**(1/2.5); return ((hz**3.3+q[:,2]**3.3)**(1/3.3)-1)*.134-o
+def helmet(P): # smooth matte park shell: high crown, edge running down to the nape, few slim vents
+    x,y,z=P.T; ax=np.abs(x); A=np.stack([ax,y,z],1); c=V(0,.018,1.710)
+    d=hshape(P,0)
+    d=d+.0035*np.exp(-((ax-.074-.10*np.maximum(0,y))/.016)**2)*sm(1.80,1.85,z)            # soft shoulders along the crown
+    d=d-.0050*np.exp(-((z-1.770)/.009)**2)*(y<-.03)                                          # front lip
+    d=smax(d,1.712-.044*sm(-.055,.030,y)-z,.010)                                          # lower edge, level just under the goggle strap
+    d=smax(d,-box(P,V(0,-.175,1.590),(.1135,.135,.168),.045),.008)
+    for c2,h,w,t in ((V(.076,-.112,1.806),(.032,.05,.0060),.42,-.03),(V(.052,-.020,1.880),(.0075,.046,.05),.06,.10),(V(.062,.118,1.850),(.0075,.030,.06),-.12,.20)):
+        d=smax(d,-slot(A,c2,h,w,t),.003)
+    return smax(d,-ell(P,V(0,.016,1.708),(.114,.140,.146)),.004)
+OBJ['head_helmet']=build('head_helmet',helmet,(-.16,-.18,1.56),(.16,.22,1.92),.0046,7600,mat('helmet',(.05,.05,.06),.35))
+def chin(P): # ear pads and the strap under the chin
+    Q=P*V(1,1,1); Q=np.stack([np.abs(P[:,0]),P[:,1],P[:,2]],1)
+    pad=box(Q,V(.101,.022,1.662),(.0125,.040,.052),.012,Rr(.10)); d=pad
+    J1=V(.099,-.012,1.590)
+    for a,b,r in ((V(.113,-.040,1.700),J1,.0062),(V(.106,.066,1.640),J1,.0062),(J1,V(.066,-.062,1.556),.0062),(V(.066,-.062,1.556),V(.0,-.084,1.541),.0062)): d=np.minimum(d,cone(Q,a,b,r,r))
+    ln=ell(P,V(0,.016,1.708),(.1165,.1425,.1485)); ln=smax(ln,1.722-.046*sm(-.055,.030,P[:,1])-P[:,2],.006); ln=smax(ln,-box(P,V(0,-.175,1.590),(.118,.135,.174),.045),.004); d=np.minimum(d,ln)   # black padding behind the vents
+    d=np.minimum(d,box(Q,J1,(.0075,.012,.011),.004)); return np.minimum(d,box(P,V(.030,-.077,1.546),(.016,.008,.010),.003))
+OBJ['chin']=build('chin',chin,(-.14,-.16,1.51),(.14,.18,1.88),.0040,5200,mat('belt',(.2,.17,.12),.8))
 def gcut(P,xh,zt,zb): # wide cylindrical goggle outline with nose arch
     e=box(P*V(1,0,1),V(0,0,(zt+zb)/2),(xh,1,(zt-zb)/2),.034); return smax(e,-ell(P*V(1,0,1),V(0,0,zb-.004),(.030,1,.034)),.012)
 def gs(P,o): return ell(P,V(0,.012,1.700),(.1215+o,.1515+o,.175+o))
@@ -244,7 +346,7 @@ OBJ['goggle_frame']=build('goggle_frame',lambda P:smax(smax(smax(gs(P,.0015),gcu
 OBJ['goggle_lens']=build('goggle_lens',lambda P:smax(smax(smax(gs(P,.0060),gcut(P,.1045,1.7525,1.640),.003),-gs(P,-.006),.001),P[:,1]+.052,.004),(-.14,-.17,1.60),(.14,.0,1.79),.0038,2600,mat('lens',(.9,.3,.1),.05,.9))
 def strap(P,r,c,z0):
     e=ell(P,c,r+.0045); i=ell(P,c,r-.001); return smax(smax(smax(e,-i,.001),np.abs(P[:,2]-z0)-.0185,.003),-P[:,1]-.058,.004)
-OBJ['strap_helmet']=build('strap_helmet',lambda P:strap(P,HR*V(1.012,1.012,1.0),HE,1.700),(-.17,-.10,1.65),(.17,.21,1.75),.0042,2000,mat('strap',(.9,.3,.1),.8))
+OBJ['strap_helmet']=build('strap_helmet',lambda P:smax(smax(smax(hshape(P,.0062),-hshape(P,.0006),.001),np.abs(P[:,2]-1.700)-.0185,.003),-P[:,1]-.058,.004),(-.17,-.10,1.65),(.17,.21,1.75),.0042,2000,mat('strap',(.9,.3,.1),.8))
 OBJ['strap']=build('strap',lambda P:strap(P,np.array((.1085,.1295,.141)),V(0,.014,1.708),1.706),(-.15,-.09,1.66),(.15,.18,1.76),.004,1500,mat('strap',(.9,.3,.1),.8))
 def buff(P):
     d=ell(P,V(0,-.012,1.628),(.078,.104,.085)); d=smin(d,cone(P,V(0,.01,1.48),V(0,.0,1.60),.078,.074),.03)-.005*ridge(P[:,2]*45+5*P[:,0]+9*P[:,1]); return smax(d,P[:,2]-1.668-.25*np.maximum(0,-P[:,1]-.06),.008)
@@ -286,10 +388,10 @@ def mesh(name,vs,fs,mats,mi=None,uv=None,smooth=True):
         for lp in me.loops: l.data[lp.index].uv=uv[lp.vertex_index]
     return o
 def ski(side):
-    s=1 if side=='L' else -1; cx=.165*s; vs=[];uv=[];fs=[];mi=[]; N=48
+    s=1 if side=='L' else -1; cx=.165*s; vs=[];uv=[];fs=[];mi=[]; N=60
     for i in range(N+1):
-        t=i/N; y=-.95+1.86*t; u=abs(2*t-1); w=.046+.016*min(1,u/.82)**2
-        e=max(0,(u-.82)/.18); w*=math.sqrt(max(0,1-e**2.6))*.98+.02; z=.16*e**1.9*(1. if t<.5 else .72)
+        t=.5-.5*math.cos(math.pi*i/N)*(1-.35*math.sin(math.pi*i/N)**2); y=-1.04+2.06*t; u=abs(2*t-1); w=.046+.016*min(1,u/.82)**2
+        e=max(0,(u-.76)/.24); w*=max(0,1-e**2.3)**.62*.975+.025; z=(.082 if t<.5 else .050)*e**1.7
         for x,dz,k in ((-w,0,0),(w,0,1),(w,.013,1),(-w,.013,0)):
             vs.append((cx+x,y,z+dz)); uv.append((.5+x/.13,t))
     for i in range(N):
@@ -381,15 +483,16 @@ def rigid(o,fn):
     me=o.data; names=sorted({fn(v.co) for v in me.vertices}); gs={n:o.vertex_groups.new(name=n) for n in names}
     for v in me.vertices: gs[fn(v.co)].add([v.index],1,'REPLACE')
 LR=lambda n:(n+'_L',n+'_R')
-for s in ('baggy','cargo','slim','wide'): weights(OBJ['pants_'+s],['hips',*LR('thigh'),*LR('shin')])
-for s in ('hoodie','puffer','shell','tech'): weights(OBJ['top_'+s],['hips','spine','chest',*LR('arm'),*LR('fore'),*LR('thigh'),*LR('shin')],dict(thigh=.06,shin=.02))
+for s in ('baggy','cargo','slim','wide','short'): weights(OBJ['pants_'+s],['hips',*LR('thigh'),*LR('shin')])
+for s in ('hoodie','puffer','shell','tech','tee'): weights(OBJ['top_'+s],['hips','spine','chest',*LR('arm'),*LR('fore'),*LR('thigh'),*LR('shin')],dict(thigh=.06,shin=.02))
 weights(OBJ['head'],['neck','head']); weights(OBJ['buff'],['chest','neck','head'],dict(chest=.06))
-for n in ('hair','head_beanie','head_helmet','goggle_frame','goggle_lens','strap','strap_helmet'): rigid(OBJ[n],lambda c:'head')
+for n in ('hair','bommel','hs_locken','hs_kurz','hs_lang','hs_scheitel','chin','head_beanie','head_helmet','goggle_frame','goggle_lens','strap','strap_helmet'): rigid(OBJ[n],lambda c:'head')
 weights(OBJ['gloves'],[*LR('fore'),*LR('hand')],dict(fore=.05,hand=.07))
+weights(OBJ['arms'],['chest',*LR('arm'),*LR('fore')],dict(arm=.05,fore=.045)); weights(OBJ['legs'],[*LR('thigh'),*LR('shin')],dict(thigh=.05,shin=.04)); weights(OBJ['pads'],[*LR('thigh'),*LR('shin')],dict(thigh=.05,shin=.04))
 weights(OBJ['belt'],['hips',*LR('thigh')],dict(hips=.17,thigh=.13)); weights(OBJ['bag'],['hips','spine','chest'],dict(hips=.16))
 def bw(o):
     P=np.array([v.co for v in o.data.vertices]); k=sm(.13,.30,P[:,2]); L=P[:,0]>0; W=np.stack([k*L*.8,(1-k*.8)*L,k*~L*.8,(1-k*.8)*~L],1); setw(o,['shin_L','foot_L','shin_R','foot_R'],W)
-bw(OBJ['boots'])
+bw(OBJ['boots']); bw(OBJ['shoes'])
 for s in 'LR':
     rigid(OBJ['ski_'+s],lambda c:'ski_'+s); rigid(OBJ['bind_'+s],lambda c:'ski_'+s); rigid(OBJ['pole_'+s],lambda c:'pole_'+s)
 # ---------- ambient occlusion in vertex colour

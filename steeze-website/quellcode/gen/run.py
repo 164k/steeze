@@ -5,7 +5,7 @@ def ss(a,b,x): x=min(max((x-a)/(b-a),0),1); return x*x*(3-2*x)
 def grade(m,z):
     if m.get('long'):
         u=z%1250; s=min(1,1-ss(560,670,u)+ss(1140,1250,u)); return m['gs']*(.15+.15*s)*(1+.10*math.sin(z*.0068+m['seed']))
-    n=max(1,round(m['L']/450)); return m['dr']*(1+.34*math.cos(2*math.pi*n*z/m['L']))
+    n=max(1,round(m['L']/450)); return m['dr']*(1+m.get('gv',.34)*math.cos(2*math.pi*n*z/m['L']))
 def go(m):
     N=2048 if m['cell']==40 else 1024; L=m['L']; P=[0.]
     for k in range(L): P.append(P[-1]-grade(m,k+.5))

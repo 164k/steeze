@@ -37,6 +37,16 @@ Deine Spieler brauchen trotzdem keine E-Mail, nur einen Namen und ein Passwort.
 2. Füge den Block ganz unten ein und klicke auf **Commit changes**.
 3. Warte ein paar Minuten und lade das Spiel mit Strg + F5 neu. Jetzt kommt die Frage nach dem Namen.
 
+## 7. Admin-Modus einrichten (Leute sperren)
+1. Melde dich im Spiel mit deinem eigenen Konto an.
+2. Firebase: **Realtime Database**, Tab **Data**.
+3. Fahre mit der Maus über die oberste Zeile und klicke auf das **+**. Name: `secret`. Dann dort nochmal auf **+** und zwei Einträge anlegen:
+   - `name`: dein Spielername, genau gleich geschrieben (grosse und kleine Buchstaben)
+   - `pw`: dein Admin-Passwort
+4. Im Spiel: Handy, **Konto**, **Admin-Modus**, Passwort eingeben.
+
+Das Passwort steht nur in deiner Datenbank. Schreib es nie in eine Datei auf GitHub, die kann jeder lesen. Nach 2 falschen Versuchen ist der Admin-Modus gesperrt. Entsperren: in der Datenbank den Eintrag `adminTry` löschen.
+
 ## Gut zu wissen
 - Der `apiKey` in der Datei ist kein Geheimnis. Er sagt nur, zu welchem Projekt die Seite gehört. Geschützt wird alles durch die Regeln aus Schritt 4. Falls GitHub dich vor einem „Google API Key“ warnt, ist das hier in Ordnung.
 - Passwörter sieht niemand, auch du nicht. Wenn jemand seins vergisst, lösch das Konto in Firebase unter Authentication. Danach muss auch der Eintrag unter `names` und `users` in der Datenbank weg, sonst bleibt der Name besetzt.
