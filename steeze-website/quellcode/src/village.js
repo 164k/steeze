@@ -9,6 +9,7 @@ export const vStart=(m,L)=>m.net||m.mode=='big'||m.race&&0?1e9:m.mode=='pipe'?L-
 export const VC={fr_kar:{a:3,p:300,w:()=>9.2,lh:9.5,lc:['#bfe2ff','#ffffff'],pen:['#2f6fd8','#f2f5f8']},
  fr_schlucht:{a:7,p:260,w:()=>8.6,lh:6.6,lc:['#ffc266'],st:[78,196,306]},
  fr_huetten:{a:4,p:360,w:t=>8.4+6.8*ss(34,74,t)*(1-ss(262,296,t))-3.7*ss(300,318,t)*(1-ss(342,362,t)),lh:0,lc:['#ffb45a'],pen:['#c8322b','#f6f1e6']},
+ fr_eis:{a:6,p:215,w:()=>8.8,lh:8.4,lc:['#6fd0ff','#b9a6ff','#ffffff'],st:[70,150]},
  fr_wald:{a:10.5,p:188,w:t=>6.6+2.6*ss(296,326,t),lh:6.4,lc:['#ff5a4a','#ffc04a','#5ad06a','#5aa8ff']}};
 export const vcOf=m=>m.fr&&!m.race?VC[m.id]:null;
 // frozen streams across the street
@@ -19,6 +20,7 @@ export function streetCourse(W,trail){const z0=W.vz,m=W.m;W.features=W.features.
  const K=(a,h,R,gap,ld,w=9,off=0)=>{const z=z0+a,y=yaw(z),T=h*.66,f={x:W.cx(z)+off,z,yaw:y,s:Math.sin(y),c:Math.cos(y),h,R,w,gap,ld,len:R+gap+ld,kind:'k',wood:1};f.r2=(f.len+6)**2;f.prof=u=>u<0||u>f.len?0:u<R?h*(u/R)**2:u<R+gap?lerp(T,T*1.04,(u-R)/gap):T*(1-ss(0,1,(u-R-gap)/ld))*1.04;W.features.push(f)},r=(a,off,len,t)=>rail(W,z0+a,off,len,t);
  if(W.vc){if(m.id=='fr_kar'){J(z0+26,'drop');K(82,2.1,11,10,24);K(146,2.7,13,13,30);K(226,3.5,15,17,40);r(330,-3.9,18,0);r(330,3.9,18,4)}
   else if(m.id=='fr_schlucht'){J(z0+24,'drop');r(112,-4.2,20,5);r(114,0,16,4);r(112,4.2,20,2);r(150,-4.2,18,1);r(150,4.2,22,0);K(222,2.3,12,12,28);r(336,-3.6,18,2);r(336,3.6,18,5)}
+  else if(m.id=='fr_eis'){J(z0+20,'drop');r(102,-4,20,4);r(102,4,20,1);K(176,2.4,12,12,28);r(250,0,24,5);r(252,-4.6,18,2);K(296,3.1,14,15,36)}
   else if(m.id=='fr_huetten'){J(z0+22,'drop');r(112,5.2,20,5);r(206,-5.4,22,2);K(352,2.0,11,9,22,7)}
   else{for(const a of[34,58,82])K(a,.95,7,2,9,15);r(118,-2.7,17,3);r(146,2.7,17,3);K(184,1.75,13,9,24,15);r(246,2.7,19,3);r(276,-2.7,16,3);K(316,2.5,12,12,30,15)}return}
  J(z0+34,'drop');rail(W,z0+104,-3.7,24,5);rail(W,z0+107,3.7,18,2);J(z0+158,'gap');rail(W,z0+236,-3.7,20,0);rail(W,z0+239,3.7,20,1);K(286,2.9,14,15,36)}

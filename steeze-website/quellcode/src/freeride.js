@@ -2,9 +2,10 @@
 // gorges with bridges, snowed-in houses to ride over, pillow fields, wind lips, giant logs, barns and rock arches.
 import {THREE,V3,clamp,lerp,ss,hash,vnoise,fx} from './core.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {iceInit,kAt,kNear,kCut,kFree,iceFeatures,iceMesh} from './ice.js';
 // one letter per 150 m or so. c C cliffs, w wind lip, g G gorge, r R houses, p pillows, l log, s spines only
-const LAY={fr_kar:'wcCwlCcgwCrcCpwCc',fr_schlucht:'wgcrgClGwpgcrGcgw',fr_huetten:'wrcrRpgrlRcrRwcrR',fr_wald:'pclpwcplCrpgplcpw'};
-const ON={fr_kar:[[4.5,'A']],fr_schlucht:[[2.5,'A'],[8.5,'B'],[11.5,'A']],fr_huetten:[[1.5,'B'],[5.5,'B'],[10.5,'B']],fr_wald:[[3.5,'B'],[9.5,'A']]};
+const LAY={fr_kar:'wcCwlCcgwCrcCpwCc',fr_schlucht:'wgcrgClGwpgcrGcgw',fr_huetten:'wrcrRpgrlRcrRwcrR',fr_wald:'pclpwcplCrpgplcpw',fr_eis:'wcswscswCspscwscw'};
+const ON={fr_kar:[[4.5,'A']],fr_schlucht:[[2.5,'A'],[8.5,'B'],[11.5,'A']],fr_huetten:[[1.5,'B'],[5.5,'B'],[10.5,'B']],fr_wald:[[3.5,'B'],[9.5,'A']],fr_eis:[[3.9,'A']]};
 const FACE=210;
 export function frInit(W){const m=W.m,L=m.L,F=W.fr={T:new Map(),C:[],G:[],Z:[],H:[],N:[],pads:[],guards:[],free:[],on:[]},sd=m.seed;
  W.BT=W.CT.slice();const n=W.CT.length,z1=W.vz-150;
@@ -18,6 +19,7 @@ export function frInit(W){const m=W.m,L=m.L,F=W.fr={T:new Map(),C:[],G:[],Z:[],H
   else if(c=='p')F.Z.push({z:z-58,e:z+62,q});
   else if(c=='l')F.N.push({z,q});
   else F.H.push({z,n:c=='R'?4:2,q,i})});
+ iceInit(W);if(m.id=='fr_eis')[[893,15,2.8,19],[1312,14,2.8,18],[2262,16,3.2,22]].forEach(([z,w,d,dp],i)=>F.G.push({z,w,d,dp,q:9+i*2.1,i}));
  for(const g of F.G){let z=g.z;for(let k=0;k<6;k++)z=zG(W,g,W.cx(z));g.pz=z}
  for(const[a,t]of ON[m.id]){let z=zs+a*st;for(const g of F.G)if(Math.abs(g.pz-z)<55)z=g.pz+(z>g.pz?60:-55);F.on.push({z,t})}
 }
@@ -26,26 +28,27 @@ const zC=(W,c,x,b)=>c.z+c.sl*(x-b)+18*vnoise(x*.011,c.q,11)+4*vnoise(x*.047,c.q,
 const zG=(W,g,x)=>g.z+8*vnoise(x*.012,g.q,21);
 const gw=(g,x)=>g.w*(1+.22*vnoise(x*.021,g.q,22));
 const hC=(W,c,x,o,a)=>c.h*ss(-.22,.10,vnoise(x*.0135,c.q*3.7,15)+c.b)*ss(5,26,o)*(1-ss(180,235,a))*(.86+.34*vnoise(x*.055,c.q,16));
-export function frHw(W,z){const F=W.fr;let w=12+2*Math.sin(z*.013+W.m.seed)+12*ss(60,-10,z)+24*ss(W.end-80,W.end+40,z);for(const g of F.G){const t=z-g.pz,d=t<0?-t:Math.max(0,t-g.w);if(d<64)w=Math.min(w,lerp(4.2,w,ss(10,62,d)))}for(const o of F.on){const d=Math.abs(z-o.z);if(d<60)w=Math.min(w,lerp(o.t=='B'?4.7:8,w,ss(12,58,d)))}return w}
+export function frHw(W,z){const F=W.fr;let w=12+2*Math.sin(z*.013+W.m.seed)+12*ss(60,-10,z)+24*ss(W.end-80,W.end+40,z);for(const g of F.G){const t=z-g.pz,d=t<0?-t:Math.max(0,t-g.w);if(d<64)w=Math.min(w,lerp(4.2,w,ss(10,62,d)))}for(const k of F.K)if(k.soft){const t=z-k.z;if(t>-70&&t<k.l+50)w=Math.min(w,lerp(w,8.6,ss(-70,-10,t)*(1-ss(k.l,k.l+50,t))))}for(const o of F.on){const d=Math.abs(z-o.z);if(d<60)w=Math.min(w,lerp(o.t=='B'?4.7:8,w,ss(12,58,d)))}return w}
 // rock towers that stick out of the snow, with couloirs between them
 const TC=74;
 function tower(W,x,z,o,a){const m=W.m,F=W.fr,sd=m.seed,i=Math.floor(x/TC),j=Math.floor(z/TC);let b=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const t=F.T.get((i+u)*4096+j+v)??mkT(W,i+u,j+v);if(!t)continue;const dx=(x-t.x)/t.R,dz=(z-t.z)/(t.R*1.35);let r=Math.sqrt(dx*dx+dz*dz);if(r>1.5)continue;r+=.26*vnoise(x*.13,z*.13,sd+9)+.13*vnoise(x*.36,z*.36,sd+10)+.05*vnoise(x*1.1,z*1.1,sd+12);if(r>=1)continue;const q=1-r;b=Math.max(b,t.h*(.62*ss(0,.34,q)+.38*Math.pow(q,1.1)*(1+.5*vnoise(x*.2,z*.2,sd+11))))}return b*ss(14,22,o)*(1-ss(205,250,a))}
-function mkT(W,i,j){const F=W.fr,m=W.m,sd=m.seed,k=i*4096+j;let t=null;if(hash(i,j,sd+50)<m.fr.tw){const x=(i+.2+.6*hash(i,j,sd+51))*TC,z=(j+.2+.6*hash(i,j,sd+52))*TC,R=7+9*hash(i,j,sd+53),o=Math.abs(x-W.cx(z))-W.hw(z);if(o>R+16&&z>190&&z<W.vz-230&&!F.G.some(g=>{const q=z-zG(W,g,x);return q>-62-R&&q<g.w+70+R})&&!F.C.some(c=>{const q=z-c.z;return q>0&&q<55&&!c.soft})&&!F.H.some(h=>z>h.z-45&&z<h.z+95)&&!F.Z.some(q=>z>q.z-10&&z<q.e+20&&hash(i,j,3)<.6))t={x,z,R,h:(7+13*hash(i,j,sd+54))*(R/11)}}F.T.set(k,t);return t}
+function mkT(W,i,j){const F=W.fr,m=W.m,sd=m.seed,k=i*4096+j;let t=null;if(hash(i,j,sd+50)<m.fr.tw){const x=(i+.2+.6*hash(i,j,sd+51))*TC,z=(j+.2+.6*hash(i,j,sd+52))*TC,R=7+9*hash(i,j,sd+53),o=Math.abs(x-W.cx(z))-W.hw(z);if(o>R+16&&kNear(W,x,z)<.02&&kNear(W,x-R,z)<.02&&kNear(W,x+R,z)<.02&&z>190&&z<W.vz-230&&!F.G.some(g=>{const q=z-zG(W,g,x);return q>-62-R&&q<g.w+70+R})&&!F.C.some(c=>{const q=z-c.z;return q>0&&q<55&&!c.soft})&&!F.H.some(h=>z>h.z-45&&z<h.z+95)&&!F.Z.some(q=>z>q.z-10&&z<q.e+20&&hash(i,j,3)<.6))t={x,z,R,h:(7+13*hash(i,j,sd+54))*(R/11)}}F.T.set(k,t);return t}
 export function HF(W,x,z,M){const F=W.fr,m=W.m,b=W.tab(W.BT,z),d=x-b,a=Math.abs(d),dp=Math.abs(x-W.cx(z)),w=W.hw(z),e=ss(w-1.5,w+3.5,dp),o=Math.max(0,dp-w),sd=m.seed;let y=W.P(z),k=ss(FACE,315,a);
- if(z<-60)k=Math.max(k,ss(-90,-230,z));const env=ss(50,170,z)*(1-ss(W.vz-190,W.vz-90,z)),f=1-k;
- if(dp>w-1.5){const r=ss(2,34,o)*env*f,n1=vnoise(x*.0135+z*.0015,z*.0031,sd),n2=vnoise(x*.031,z*.0085,sd+1);
+ if(z<-60)k=Math.max(k,ss(-90,-230,z));const env=ss(50,170,z)*(1-ss(W.vz-190,W.vz-90,z)),f=1-k,kn=F.K.length?1-kNear(W,x,z):1;
+ if(dp>w-1.5){const r=ss(2,34,o)*env*f*(.3+.7*kn),n1=vnoise(x*.0135+z*.0015,z*.0031,sd),n2=vnoise(x*.031,z*.0085,sd+1);
   y+=e*.45+r*m.fr.sp*(.75-1.9*Math.abs(n1)+.42*(.4-Math.abs(n2)*1.6))+ss(1,26,o)*f*(2.2*vnoise(x*.030,z*.027,5)+.85*vnoise(x*.085,z*.072,7))+ss(0,10,o)*(.26*vnoise(x*.23,z*.19,3)+.09*vnoise(x*.62,z*.55,4))}
  else y+=.09*vnoise(x*.05,z*.05,9);
- for(const c of F.C){const t0=z-c.z;if(t0<-135||t0>112)continue;const t=z-zC(W,c,x,b);if(t<-76||t>34)continue;const h=hC(W,c,x,o,a);if(h<.05)continue;y+=t<0?h*Math.pow((t+76)/76,1.6):c.soft?h*(1-ss(0,3.4+h,t))*.8+.2*h*(1-ss(0,30,t)):h*(1-ss(0,.9+.15*h,t))*.74+.26*h*(1-ss(0,32,t))}
- for(const q of F.Z){if(z<q.z||z>q.e||o<3)continue;const pm=ss(q.z,q.z+22,z)*(1-ss(q.e-22,q.e,z))*ss(-.30,.05,vnoise(x*.015,q.q,31)+.12)*ss(3,17,o)*f;if(pm<.02)continue;let D=0;const gx=x/6-.5,gz=z/6.6-.5,i=Math.floor(gx),j=Math.floor(gz);for(let u=0;u<2;u++)for(let v=0;v<2;v++){const I=i+u,J=j+v,cx=(I+.28+.44*hash(I,J,sd))*6,cz=(J+.28+.44*hash(I,J,sd+1))*6.6,R=2.7+1.0*hash(I,J,sd+2),dx=(x-cx)/R,dz=(z-cz)/R,r2=dx*dx+dz*dz;if(r2<1)D=Math.max(D,(1+1.15*hash(I,J,sd+3))*Math.pow(1-r2*r2,.62))}y+=pm*D}
+ for(const c of F.C){const t0=z-c.z;if(t0<-135||t0>112)continue;const t=z-zC(W,c,x,b);if(t<-76||t>34)continue;const h=hC(W,c,x,o,a)*kn;if(h<.05)continue;y+=t<0?h*Math.pow((t+76)/76,1.6):c.soft?h*(1-ss(0,3.4+h,t))*.8+.2*h*(1-ss(0,30,t)):h*(1-ss(0,.9+.15*h,t))*.74+.26*h*(1-ss(0,32,t))}
+ for(const q of F.Z){if(z<q.z||z>q.e||o<3)continue;const pm=ss(q.z,q.z+22,z)*(1-ss(q.e-22,q.e,z))*ss(-.30,.05,vnoise(x*.015,q.q,31)+.12)*ss(3,17,o)*f*kn;if(pm<.02)continue;let D=0;const gx=x/6-.5,gz=z/6.6-.5,i=Math.floor(gx),j=Math.floor(gz);for(let u=0;u<2;u++)for(let v=0;v<2;v++){const I=i+u,J=j+v,cx=(I+.28+.44*hash(I,J,sd))*6,cz=(J+.28+.44*hash(I,J,sd+1))*6.6,R=2.7+1.0*hash(I,J,sd+2),dx=(x-cx)/R,dz=(z-cz)/R,r2=dx*dx+dz*dz;if(r2<1)D=Math.max(D,(1+1.15*hash(I,J,sd+3))*Math.pow(1-r2*r2,.62))}y+=pm*D}
  if(o>14&&env>.1)y+=tower(W,x,z,o,a)*env;
  if(!W.noG)for(const g of F.G){const t0=z-g.z;if(t0<-62||t0>g.w+26)continue;const rg=ss(7,24,o),z0=zG(W,g,x)+rg*(1.1*vnoise(x*.21,g.q,23)+.5*vnoise(x*.8,g.q,24)),wd=gw(g,x)+rg*(1.0*vnoise(x*.19,g.q,25)+.4*vnoise(x*.9,g.q,26)),t=z-z0,q=1-ss(205,262,a);if(q<=0||t<-48||t>wd+.01)continue;const gd=g.d*ss(1,22,o)*(g.rx==null?1:.0+ss(4,15,Math.abs(x-g.rx)));y+=t<0?gd*q*Math.pow((t+48)/48,1.6):gd*q*(1-ss(0,2.4,t))-g.dp*q*(.86+.2*vnoise(x*.03,z*.05,27))*ss(0,3,t)*(1-ss(wd-3,wd,t))}
- if(k>0)y=lerp(y,W.macro(x,z)+.6*vnoise(x*.1,z*.1,3),k);if(M){M[0]=1-e;M[1]=k}return y}
+ let kp=0;if(F.K.length&&!W.noK){const c=kCut(W,x,z);y+=c;if(c<-.4)kp=ss(-.4,-2.5,c)}
+ if(k>0)y=lerp(y,W.macro(x,z)+.6*vnoise(x*.1,z*.1,3),k);if(M){M[0]=Math.max(1-e,kp);M[1]=k}return y}
 // things on the mountain ------------------------------------------------------------------------------------------
 const near=(L,x,z)=>L.some(q=>x>q.x-q.a&&x<q.x+q.a&&z>q.z-q.b&&z<q.z+q.c);
-export function frFree(W,x,z){const F=W.fr,b=W.tab(W.BT,z),a=Math.abs(x-b),o=Math.max(0,Math.abs(x-W.cx(z))-W.hw(z));for(const g of F.G){const t=z-zG(W,g,x);if(t>-20&&t<g.w+26)return true}for(const c of F.C){if(Math.abs(z-c.z)>80)continue;const t=z-zC(W,c,x,b);if(t>-16&&t<34&&hC(W,c,x,o,a)>1.4)return true}const i=Math.floor(x/TC),j=Math.floor(z/TC);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const t=F.T.get((i+u)*4096+j+v)??mkT(W,i+u,j+v);if(t&&Math.hypot(x-t.x,z-t.z)<t.R*1.6)return true}return near(F.free,x,z)}
+export function frFree(W,x,z){if(W.fr.K.length&&kFree(W,x,z))return true;const F=W.fr,b=W.tab(W.BT,z),a=Math.abs(x-b),o=Math.max(0,Math.abs(x-W.cx(z))-W.hw(z));for(const g of F.G){const t=z-zG(W,g,x);if(t>-20&&t<g.w+26)return true}for(const c of F.C){if(Math.abs(z-c.z)>80)continue;const t=z-zC(W,c,x,b);if(t>-16&&t<34&&hC(W,c,x,o,a)>1.4)return true}const i=Math.floor(x/TC),j=Math.floor(z/TC);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const t=F.T.get((i+u)*4096+j+v)??mkT(W,i+u,j+v);if(t&&Math.hypot(x-t.x,z-t.z)<t.R*1.6)return true}return near(F.free,x,z)}
 const J=(W,x,z,yaw,h,R,w,fl,aim)=>{const f={x,z,yaw,s:Math.sin(yaw),c:Math.cos(yaw),h,R,w,gap:0,ld:0,len:R,kind:'k',fl,aim,r2:(R+8)**2};f.prof=u=>u<0||u>R?0:h*(u/R)**2;W.features.push(f);return f};
-export function frFeatures(W){const m=W.m,F=W.fr,sd=m.seed;F.ropes=[];F.br=[];F.houses=[];F.logs=[];
+export function frFeatures(W){const m=W.m,F=W.fr,sd=m.seed;F.ropes=[];F.br=[];F.houses=[];F.logs=[];iceFeatures(W,J);
  const pad=(p)=>{const f={x:p.x,z:p.z,yaw:p.yaw,s:Math.sin(p.yaw),c:Math.cos(p.yaw),h:0,R:0,w:p.w*2,gap:0,ld:0,len:p.l,kind:'pad',prof:()=>0,r2:(p.l+p.r+12)**2};f.hit=(u,v)=>{const y=p.top(u,v);if(y==null)return 0;const x=f.x+u*f.s+v*f.c,z=f.z+u*f.c-v*f.s;return Math.max(0,y-W.H(x,z))};Object.assign(p,{s:f.s,c:f.c});W.features.push(f);F.pads.push(p);return p};
  const bridge=(g,x0,yaw0,hw,kind)=>{let z=zG(W,g,x0);const s=Math.sin(yaw0),c=Math.cos(yaw0);for(let i=0;i<5;i++)z=zG(W,g,x0);const wd=gw(g,x0)+1.5,a=5,len=wd/c+a*2,X=x0-s*a,Z=z-c*a,y0=W.H(X,Z)+.10,y1=W.H(X+s*len,Z+c*len)+.10,s0=(W.H(X+s*.8,Z+c*.8)-W.H(X-s*1.2,Z-c*1.2))/2,cq=(y1-y0-s0*len)/(len*len);
   const dk=u=>y0+s0*u+cq*u*u;const p=pad({x:X,z:Z,yaw:yaw0,w:hw,l:len,r:hw,k:kind,dk,g,top:(u,v)=>u<0||u>len||Math.abs(v)>hw?null:dk(u)});if(kind=='bridge')F.guards.push({...p,w:hw-.15});F.free.push({x:X+s*len/2,z:Z+c*len/2,a:hw+6+Math.abs(s)*len/2,b:len/2+28,c:len/2+48});(kind=='bridge'?F.br:F.ropes).push(p);return p};
@@ -56,9 +59,9 @@ export function frFeatures(W){const m=W.m,F=W.fr,sd=m.seed;F.ropes=[];F.br=[];F.
   for(const s of sides){const off=34+12*hash(g.i,s,sd),xk=x+s*off;if(Math.abs(xk-bx)<185){const zk=zG(W,g,xk)-1.4,R=11,wd=gw(g,xk);J(W,xk,zk-R,0,1.7,R,7.5,14.5,wd+9);F.free.push({x:xk,z:zk,a:11,b:70,c:80})}
    const xl=x+s*(off+32);if(s==(g.i%2?1:-1)){if(Math.abs(xl-bx)<185){g.rx=xl;bridge(g,xl,0,1.5,'rope')}}else if(Math.abs(xl-bx)<185&&m.fr.lg){log(W,xl,zG(W,g,xl)-5,gw(g,xl)+11,0,'Abgrund');}}}
  // giant fallen logs
- for(const l of F.N)for(let i=0;i<3;i++){const z=l.z+i*17-20,s=i%2?1:-1,x=W.cx(z)+s*(W.hw(z)+14+26*hash(i,l.z|0,sd));if(Math.abs(x-W.tab(W.BT,z))<190)log(W,x,z,15+8*hash(i,l.z|0,sd+1),(hash(i,l.z|0,sd+2)-.5)*.3)}
+ for(const l of F.N)for(let i=0;i<3;i++){const z=l.z+i*17-20,s=i%2?1:-1,x=W.cx(z)+s*(W.hw(z)+14+26*hash(i,l.z|0,sd));if(Math.abs(x-W.tab(W.BT,z))<190&&!kFree(W,x,z)&&!kFree(W,x,z+25))log(W,x,z,15+8*hash(i,l.z|0,sd+1),(hash(i,l.z|0,sd+2)-.5)*.3)}
  // houses: back of the roof sticks in the slope, so you can ride up and jump off the front
- for(const q of F.H)for(let i=0;i<q.n;i++){const s=i%2?1:-1,w=9.5+2.5*hash(i,q.i,sd),dd=11.5+4*hash(i,q.i,sd+1),two=q.n>2&&i==1||hash(i,q.i,sd+2)<.22,z=q.z+(i>>1)*34-12+14*hash(i,q.i,sd+3),x=W.cx(z)+s*(W.hw(z)+15+(i>>1)*27+9*hash(i,q.i,sd+4));if(Math.abs(x-W.tab(W.BT,z))>182)continue;mk(x,z,(hash(i,q.i,sd+5)-.5)*.22,w,dd,two)}
+ for(const q of F.H)for(let i=0;i<q.n;i++){const s=i%2?1:-1,w=9.5+2.5*hash(i,q.i,sd),dd=11.5+4*hash(i,q.i,sd+1),two=q.n>2&&i==1||hash(i,q.i,sd+2)<.22,z=q.z+(i>>1)*34-12+14*hash(i,q.i,sd+3),x=W.cx(z)+s*(W.hw(z)+15+(i>>1)*27+9*hash(i,q.i,sd+4));if(Math.abs(x-W.tab(W.BT,z))>182||kFree(W,x,z)||kFree(W,x,z+30))continue;mk(x,z,(hash(i,q.i,sd+5)-.5)*.22,w,dd,two)}
  function mk(x,z,yaw,w,dd,two){
   const h=two?5.5:2.8,S=Math.sin(yaw),C=Math.cos(yaw),D=dd/2+1.5,gh=w*.21;let y=1e9;for(const v of[-w/2,0,w/2])y=Math.min(y,W.H(x+S*(dd/2)+C*v,z+C*(dd/2)-S*v));y-=.25;
   const rt=v=>y+.35+h+gh+.66-.42*Math.max(0,Math.abs(v)-.5)+.0,ew=w/2+1.12;
@@ -81,7 +84,7 @@ export function crossed(W,a,b){const x=(a.x+b.x)/2,F=W.fr,o={};for(const g of F.
 // meshes ---------------------------------------------------------------------------------------------------------
 function Kit(){const pos=[],col=[],nor=[],idx=[],quad=(a,b,c,d,k)=>{const n=V3().crossVectors(b.clone().sub(a),d.clone().sub(a)).normalize(),i=pos.length/3;for(const p of[a,b,c,d]){pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);col.push(k,k*.97,k*.92)}idx.push(i,i+1,i+2,i,i+2,i+3)},beam=(a,b,r,k=.6,r2=r)=>{const d=b.clone().sub(a).normalize(),u=Math.abs(d.y)>.9?V3(1,0,0):V3(0,1,0),s=V3().crossVectors(d,u).normalize().multiplyScalar(r),t=V3().crossVectors(s,d).normalize().multiplyScalar(r2),P=q=>[[1,1],[1,-1],[-1,-1],[-1,1]].map(([x,y])=>q.clone().addScaledVector(s,x).addScaledVector(t,y)),A=P(a),B=P(b);for(let i=0;i<4;i++){const j=(i+1)%4;quad(A[i],B[i],B[j],A[j],k)}quad(B[0],B[3],B[2],B[1],k);quad(A[0],A[1],A[2],A[3],k)};
  const geo=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);return g};return{quad,beam,geo,pos}}
-export function frMesh(W,{house,std,add,geo}){const F=W.fr,m=W.m,g=W.g,own=x=>(W.disp.push(x),x),K=Kit(),S=Kit();
+export function frMesh(W,{house,std,add,geo}){iceMesh(W,{std,add,geo});const F=W.fr,m=W.m,g=W.g,own=x=>(W.disp.push(x),x),K=Kit(),S=Kit();
  const wood=own(fx(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,side:THREE.DoubleSide}),{key:'timber',col:'{float a=texture2D(uN,vec2(vW.x*.9+vW.z*.35,vW.z*.9-vW.x*.35+vW.y)).g,b=texture2D(uN,vW.xz*3.1+vW.y).b;diffuseColor.rgb*=mix(vec3(.30,.19,.105),vec3(.60,.43,.26),a*.75+b*.3);}'}));
  const snow=own(new THREE.MeshStandardMaterial({color:0xf0f5fb,roughness:.9,side:THREE.DoubleSide})),at=(p,u,v,y)=>V3(p.x+u*p.s+v*p.c,y,p.z+u*p.c-v*p.s);
  // piste bridges: planks, snow on top, railing with X, beams down to the rock
@@ -117,4 +120,4 @@ float rockS(vec3 w){vec2 p=rockP(w);return texture2D(uN,p*vec2(.05,.11)+.1).r*.6
 `;
 // wooden side walls of bridges and barns: returns the one you are in and how far out
 export const guardAt=(W,x,z)=>{for(const p of W.fr.guards){const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>(p.l+3)**2)continue;const u=dx*p.s+dz*p.c,v=dx*p.c-dz*p.s;if(u>.6&&u<p.l-.6&&Math.abs(v)<p.w+1.2)return{p,v}}return null};
-export function frGoals(W){const F=W.fr,n=k=>k.length,L=[['drop','Felsen springen',Math.min(3,n(F.C.filter(c=>!c.soft)))],['roof','Über ein Dach fahren',Math.min(3,n(F.houses))]];if(n(F.G))L.push(['gorge','Über die Schlucht springen',Math.min(2,n(F.G))]);if(n(F.ropes))L.push(['rope','Über eine Hängebrücke',1]);if(n(W.rails.filter(r=>r.type==3)))L.push(['log','Auf einem Baumstamm sliden',1]);L.push(['pow','Meter im Pulver',F.Z.length>3?1200:800]);return L.filter(g=>g[2]>0).map(([k,t,m])=>({k,t,m,n:0}))}
+export function frGoals(W){const F=W.fr,n=k=>k.length,L=[['drop','Felsen springen',Math.min(3,n(F.C.filter(c=>!c.soft)))],['roof','Über ein Dach fahren',Math.min(3,n(F.houses))]];if(n(F.K))L.unshift(['cave','Durch eine Eisschlucht fahren',Math.min(4,n(F.K))]);if(n(F.G))L.push(['gorge','Über die Schlucht springen',Math.min(2,n(F.G))]);if(n(F.ropes))L.push(['rope','Über eine Hängebrücke',1]);if(n(W.rails.filter(r=>r.type==3)))L.push(['log','Auf einem Baumstamm sliden',1]);L.push(['pow','Meter im Pulver',F.Z.length>3?1200:800]);return L.filter(g=>g[2]>0).map(([k,t,m])=>({k,t,m,n:0}))}

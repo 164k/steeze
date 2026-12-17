@@ -5,7 +5,8 @@
 Version: 1.4
 Titel: Free Ride
 
-- Neuer Modus Free Ride: 4 grosse Maps mit Piste und ganz viel Pulver. Im Menü auf „Free Ride“ tippen
+- Neuer Modus Free Ride: 5 grosse Maps mit Piste und ganz viel Pulver. Im Menü auf „Free Ride“ tippen
+- Neue Map Eisgrotte: Flieg in Eisschluchten rein und fahr unter dem Gletscher durch, mit Eiszapfen und leuchtenden Kristallen
 - Spring von Felsen und über Schluchten, fahr über Holzbrücken und Hängebrücken, durch Scheunen und über Hausdächer
 - Slide auf einem Baumstamm über den Abgrund, und schaff die Ziele oben links für Extra-Punkte
 - Neuer Pulverschnee auf allen Winter-Maps: zehntausende kleine Schneekörner, Schneewolken beim Landen und tiefe Doppelspuren

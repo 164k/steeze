@@ -1,6 +1,7 @@
 import {THREE,clamp,lerp,ss,V3,rng,hash,vnoise,U,SE,fx,img} from './core.js';
 import {vStart,streetCourse,village,vcOf,vDip} from './village.js';
 import {grassKit,trail,thaw} from './summer.js';
+import {kRoof} from './ice.js';
 import {frInit,HF,frHw,frFree,frFeatures,frBumps,frMesh,ROCK} from './freeride.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import NET from './belalp.json';
@@ -73,7 +74,7 @@ export class World{
   if(this.m.mode=='big'&&z<BA.LD+60){const h=baHill(x,z),t=ss(-5,5,h-y);if(t>0){y=lerp(y,h,t)+t*(1-t)*1.2;k*=1-t}}
   if(M){M[0]=1-e;M[1]=k}return y}
  bin(z){if(!this.fb){this.fb=new Map();for(const f of this.features){const r=Math.sqrt(f.r2)+2;for(let i=Math.floor((f.z-Math.min(r,f.len+8))/64);i<=Math.floor((f.z+Math.min(r,f.len+8))/64);i++)(this.fb.get(i)||this.fb.set(i,[]).get(i)).push(f)}}return this.fb.get(Math.floor(z/64))||NONE}
- F(x,z){let b=0;for(const f of this.bin(z)){const dx=x-f.x,dz=z-f.z;if(dx*dx+dz*dz>f.r2)continue;const u=dx*f.s+dz*f.c,v=dx*f.c-dz*f.s;const h=f.pv?f.pv(u,v):f.hit?f.hit(u,v):f.prof(u)*(1-ss(f.w/2,f.w/2+.5+f.h*1.1,Math.abs(v)));if(h>b)b=h}return b}
+ F(x,z){let b=0;for(const f of this.bin(z)){const dx=x-f.x,dz=z-f.z;if(dx*dx+dz*dz>f.r2)continue;const u=dx*f.s+dz*f.c,v=dx*f.c-dz*f.s;const h=f.pv?f.pv(u,v):f.hit?f.hit(u,v):f.prof(u)*(1-ss(f.w/2,f.w/2+.5+f.h*1.1,Math.abs(v)));if(h>b)b=h}if(this.fr&&this.fr.K.length&&!this.under){const h=kRoof(this,x,z);if(h>b)b=h}return b}
  G(x,z){return this.H(x,z)+this.F(x,z)}
  // little snow mounds in the powder next to the pistes
  makeBumps(){const m=this.m;if(m.mode||m.line||m.su)return;const L=[],put=(x,z,yaw,i)=>{const q=hash(i,9,m.seed),a=hash(i,5,m.seed);let f;if(q<.34){const h=.6+.45*a;f={h,R:4.4+h*1.6,D:3.4,w:3.2}}else if(q<.56){const h=1.2+.5*a;f={h,R:7.5+a,D:5,w:3.8}}else if(q<.74){const h=1.5+.7*a;f={h,R:10,D:1.3,w:4.4,p:u=>u<10?ss(0,9,u):1-ss(10,11.3,u)}}else if(q<.88){const h=.95+.3*a;f={h,R:5.5,D:12,w:3.6,p:u=>u<5.5?(u/5.5)**1.7:u<8?1-.85*ss(5.5,8,u):u<13?.15+1.05*((u-8)/5)**1.6:1.2*(1-ss(13,17.5,u))}}else{const h=1+.3*a;f={h,R:4.5,D:13.5,w:4.2,p:u=>Math.abs(Math.sin(Math.min(u,18)/18*Math.PI*3))**.75*(1-.18*Math.floor(u/6))}}
@@ -200,7 +201,7 @@ export class World{
  near(){if(this.net)return this.netNear();this.mat=this.snowMat();this.disp.push(this.mat);this.chunks=[];this.qz=[];const m=[0,0];
   for(let z=this.zA;z<this.zB;z+=CH){const ox=this.rowX(z);for(let x=ox-RX;x<ox+RX;x+=CH){const c={x,z,lod:-1,mesh:null,want:3,c:V3(x+64,0,z+64)};c.c.y=this.H(x+64,z+64,m);this.chunks.push(c);const it=this.build(c,3);while(!it.next().done);}}}
  *build(c,lod){const st=[1,2,4,8][lod],n=CH/st+1,s=n+2,h=new Float32Array(s*s),mm=new Float32Array(s*s*2),M=[0,0];
-  for(let j=0;j<s;j++){for(let i=0;i<s;i++){h[j*s+i]=this.H(c.x+(i-1)*st,c.z+(j-1)*st,M);mm[(j*s+i)*2]=M[0];mm[(j*s+i)*2+1]=M[1]}if(lod<3&&j%6==5)yield}
+  for(let j=0;j<s;j++){for(let i=0;i<s;i++){this.kM=st;h[j*s+i]=this.H(c.x+(i-1)*st,c.z+(j-1)*st,M);this.kM=0;mm[(j*s+i)*2]=M[0];mm[(j*s+i)*2+1]=M[1]}if(lod<3&&j%6==5)yield}
   const sk=n*4,pos=new Float32Array((n*n+sk)*3),nor=new Float32Array((n*n+sk)*3),am=new Float32Array((n*n+sk)*3),idx=new Uint32Array((n-1)*(n-1)*6+(n-1)*24);let q=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*3,o=(j+1)*s+i+1;pos[k]=c.x+i*st;pos[k+1]=h[o];pos[k+2]=c.z+j*st;let a=h[o-1]-h[o+1],b=2*st,d=h[o-s]-h[o+s],l=1/Math.hypot(a,b,d);nor[k]=a*l;nor[k+1]=b*l;nor[k+2]=d*l;am[k]=mm[o*2];am[k+1]=mm[o*2+1];
    if(i<n-1&&j<n-1){const a=j*n+i;idx[q++]=a;idx[q++]=a+n;idx[q++]=a+1;idx[q++]=a+1;idx[q++]=a+n;idx[q++]=a+n+1}}
