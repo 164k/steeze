@@ -3,8 +3,15 @@
 # Zeilen mit # am Anfang sieht niemand.
 
 Version: 1.4
-Titel: Winter und Sommer
+Titel: Free Ride
 
+- Neuer Modus Free Ride: 4 grosse Maps mit Piste und ganz viel Pulver. Im Menü auf „Free Ride“ tippen
+- Spring von Felsen und über Schluchten, fahr über Holzbrücken und Hängebrücken, durch Scheunen und über Hausdächer
+- Slide auf einem Baumstamm über den Abgrund, und schaff die Ziele oben links für Extra-Punkte
+- Neuer Pulverschnee auf allen Winter-Maps: zehntausende kleine Schneekörner, Schneewolken beim Landen und tiefe Doppelspuren
+- Big Air WM ist jetzt riesig: 383 Meter hoch, rund 10 Sekunden in der Luft und eine 90 Meter breite Landung
+- Jede Free-Ride-Map hat ihr eigenes Dorf: grosse Sprünge, Bäche mit Brücken, Hausdächer mit Scheune oder enge Kurven mit Baumstämmen
+- Neu am Ende der Maps: Du fährst durch ein Bergdorf mit Holzbanden, Zuschauern, Lichterketten, Rails und Sprüngen
 - Sommer! Oben rechts im Menü wechselst du zwischen Winter und Sommer
 - Im Sommer fährst du Mountainbike: 6 neue Trails durch Wald, Berge und Canyon, mit Holzkurven, Drops und vielen Sprüngen
 - Neue Bike-Tricks: Tailwhip, Barspin, Superman, No Hander, X-Up, Nac Nac und One Footer
@@ -22,5 +29,4 @@ Titel: Winter und Sommer
 - Neuer Helm, 14 Beanie-Designs, Bommelmützen und 4 Frisuren (ohne Kopfbedeckung)
 - Snowboard fahren: im Menü auf „Mit Ski“ tippen und wechseln
 - Wheelie mit Griff: O halten, dann hebt er die Ski vorne hoch und hält sie fest. Im Wheelie geht auch U
-- Big Air WM ist jetzt 131 Meter hoch, du fliegst fast 5 Sekunden
 - Dicke runde Rails, gestreckte Flips, neue Video-Cam (C) und die Map Jump Line
