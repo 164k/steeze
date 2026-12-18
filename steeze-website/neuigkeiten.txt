@@ -1,33 +1,16 @@
-# Dieses Fenster erscheint bei jedem Spieler genau 1 Mal pro Version.
+# Dieses Fenster erscheint bei jedem Spieler genau 1 Mal pro Version und Titel.
 # Neues Update? Version erhöhen und die Punkte unten ändern. Fertig.
 # Zeilen mit # am Anfang sieht niemand.
 
-Version: 1.4
-Titel: Free Ride
+Version: 1.5
+Titel: Update 1.5: Absprung, Altstadt, Figuren
 
-- Neuer Modus Free Ride: 5 grosse Maps mit Piste und ganz viel Pulver. Im Menü auf „Free Ride“ tippen
-- Neue Map Eisgrotte: Flieg in Eisschluchten rein und fahr unter dem Gletscher durch, mit Eiszapfen und leuchtenden Kristallen
-- Spring von Felsen und über Schluchten, fahr über Holzbrücken und Hängebrücken, durch Scheunen und über Hausdächer
-- Slide auf einem Baumstamm über den Abgrund, und schaff die Ziele oben links für Extra-Punkte
-- Neuer Pulverschnee auf allen Winter-Maps: zehntausende kleine Schneekörner, Schneewolken beim Landen und tiefe Doppelspuren
-- Big Air WM ist jetzt riesig: 383 Meter hoch, rund 10 Sekunden in der Luft und eine 90 Meter breite Landung
-- Jede Free-Ride-Map hat ihr eigenes Dorf: grosse Sprünge, Bäche mit Brücken, Hausdächer mit Scheune oder enge Kurven mit Baumstämmen
-- Neu am Ende der Maps: Du fährst durch ein Bergdorf mit Holzbanden, Zuschauern, Lichterketten, Rails und Sprüngen
-- Sommer! Oben rechts im Menü wechselst du zwischen Winter und Sommer
-- Im Sommer fährst du Mountainbike: 6 neue Trails durch Wald, Berge und Canyon, mit Holzkurven, Drops und vielen Sprüngen
-- Neue Bike-Tricks: Tailwhip, Barspin, Superman, No Hander, X-Up, Nac Nac und One Footer
-- Eigene Sommer-Garderobe: Bike, Farben, Lackierung, kurze Hosen und T-Shirts
-- Nachrichten kommen jetzt als Pop-up, auch beim Fahren. Mit P antwortest du
-- 8 neue Sprungarten: Step-Up, Gap, Kamel, Wellen, Hip, Grat, Vulkan und Drop
-- Viel mehr Jumps im Pulver, auf beiden Seiten der Piste
-- Neue Alpenhäuser mit Balkon, Fensterläden und Blumen
-- Längere, flachere Ski mit 40 Designs, und dein Outfit stellst du wieder komplett selbst zusammen
-- Duell gegen Freunde oder Computer: 1v1 Speed mit Toren, 1v1 Freestyle und 2v2 mit Team-Tricks
-- Snowboard quer fahren: S halten und mit A oder D drehen. S loslassen, dann fährt er wieder gerade
-- Flips gehen auch mit Drehung ganz über Kopf
-- Flip mit Drehung: die Ski kreuzen sich zu einem X
-- Hände in den Hosentaschen beim Fahren und Stehen (ohne Stöcke)
-- Neuer Helm, 14 Beanie-Designs, Bommelmützen und 4 Frisuren (ohne Kopfbedeckung)
-- Snowboard fahren: im Menü auf „Mit Ski“ tippen und wechseln
-- Wheelie mit Griff: O halten, dann hebt er die Ski vorne hoch und hält sie fest. Im Wheelie geht auch U
-- Dicke runde Rails, gestreckte Flips, neue Video-Cam (C) und die Map Jump Line
+- Neue Map Absprung: Du springst aus einem Propellerflugzeug, fliegst mit dem Fallschirm runter und fährst dann 10 km Vollgas einen hohen, steilen Berg runter
+- Im Tiefschnee musst du dich nicht mehr zurücklehnen. Du fährst normal durch und sinkst nicht mehr ein
+- Neu in der Garderobe unter "Figur": Fahr im Bananen-Kostüm, als Reh oder mit dem Auto. Die Farbe vom Auto stellst du dort auch ein
+- Viel realistischere Grafik: echte Felsen, Bergschatten, weiche Schatten in den Ecken, klares Licht und feiner Schnee
+- Am Ende von fast jeder Map fährst du jetzt rund 1 Minute durch eine Altstadt: durchs Stadttor, kleine Treppen runter, durch enge Gassen und unter Häusern durch
+- In der Altstadt stehen viele Hindernisse: Fässer, Kisten und Schneemänner fliegen weg, vor Bänken, Karren und Brunnen musst du ausweichen
+- 4 neue Free-Ride-Maps: Sprungberg, Messergrat, Burgruine und Polarnacht. Jetzt sind es 9
+- Über 100 neue Schanzen: Booter, Mega-Booter, Kicker-Ketten, Holzschanzen, Eisringe, Burgmauern und ein Sprung über das Pistenfahrzeug
+- Die Eishöhlen sind jetzt klein und eng. Rein kommst du nur durch einen schmalen Riss, wie bei einer echten Gletscherspalte
